@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>First Christmas Together — Hari &amp; Ardra</title>
+  <style>
+    /* ==========================================================================
+       Theme: Frosted Midnight Blue & Candlelit Amber Gold (100dvh Story)
+       ========================================================================== */
+    :root {
+      --bg-deep: #07101f;
+      --bg-mid: #0b172a;
+      --bg-glow: #132542;
+      --amber: #f2c97d;
+      --amber-bright: #ffe5ac;
+      --amber-deep: #b88a3d;
+      --ivory: #faf5ee;
+      --ivory-soft: rgba(250, 245, 238, 0.84);
+      --ivory-muted: rgba(250, 245, 238, 0.62);
+      --border-gold: rgba(242, 201, 125, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--ivory);
+      font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-bleed App Viewport */
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(242, 201, 125, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 80% 85%, rgba(19, 37, 66, 0.92) 0%, transparent 55%),
+        linear-gradient(175deg, var(--bg-glow) 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+    }
+
+    /* Ambient Starfield & Snow Canvas (Strictly non-blocking) */
+    #ambientCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top Chrome: Chapter Indicator + Music Toggle */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        10px
+        max(16px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .chapter-badge {
+      pointer-events: auto;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: rgba(11, 23, 42, 0.92);
+      border: 1px solid var(--border-gold);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+
+    .music-btn {
+      pointer-events: auto;
+      position: relative;
+      z-index: 10;
+      appearance: none;
+      border: 1px solid rgba(242, 201, 125, 0.5);
+      background: rgba(11, 23, 42, 0.95);
+      color: var(--amber-bright);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .music-btn:active {
+      transform: scale(0.95);
+    }
+
+    .eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+      pointer-events: none;
+    }
+
+    .eq span {
+      display: block;
+      width: 2px;
+      height: 4px;
+      background: var(--amber-bright);
+      border-radius: 2px;
+      opacity: 0.45;
+    }
+
+    .music-btn.playing .eq span {
+      opacity: 1;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+    .music-btn.playing .eq span:nth-child(2) { animation-delay: 0.2s; }
+    .music-btn.playing .eq span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    /* Full-bleed Story Scenes */
+    .scenes {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding:
+        max(66px, env(safe-area-inset-top) + 46px)
+        max(22px, env(safe-area-inset-right))
+        max(92px, env(safe-area-inset-bottom) + 74px)
+        max(22px, env(safe-area-inset-left));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(16px) scale(0.985);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      z-index: 15;
+    }
+
+    .scene-inner {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: auto;
+    }
+
+    /* Shared Typography */
+    .eyebrow {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+
+    .headline {
+      font-size: clamp(27px, 7vw, 39px);
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--ivory);
+      margin-bottom: 10px;
+    }
+
+    .headline-accent {
+      background: linear-gradient(135deg, #fff1cf 0%, var(--amber) 55%, var(--amber-deep) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subcopy {
+      font-size: clamp(14px, 3.8vw, 16px);
+      line-height: 1.62;
+      color: var(--ivory-soft);
+      max-width: 390px;
+    }
+
+    /* Interactive Pill Buttons */
+    .pill-btn {
+      position: relative;
+      z-index: 20;
+      appearance: none;
+      border: 1px solid rgba(242, 201, 125, 0.78);
+      background: linear-gradient(135deg, rgba(242, 201, 125, 0.26), rgba(184, 138, 61, 0.14));
+      color: var(--amber-bright);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 13px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--amber);
+      color: var(--bg-deep);
+      transform: translateY(-2px);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.secondary {
+      background: rgba(11, 23, 42, 0.88);
+      border-color: rgba(242, 201, 125, 0.44);
+      color: var(--ivory);
+    }
+
+    /* ==========================================================================
+       Chapter 1: Interactive Shakeable Snowglobe Cover
+       ========================================================================== */
+    .globe-wrap {
+      position: relative;
+      z-index: 20;
+      width: min(290px, 76vw);
+      margin: 4px auto 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .globe-wrap.shaking {
+      animation: globeShake 0.7s ease-in-out;
+    }
+
+    @keyframes globeShake {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      18% { transform: rotate(-7deg) translateX(-7px); }
+      36% { transform: rotate(7deg) translateX(7px); }
+      54% { transform: rotate(-5deg) translateX(-5px); }
+      72% { transform: rotate(4deg) translateX(4px); }
+      88% { transform: rotate(-2deg) translateX(-2px); }
+    }
+
+    .globe-halo {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 201, 125, 0.26) 0%, transparent 66%);
+      pointer-events: none;
+      animation: pulseHalo 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% { transform: scale(0.96); opacity: 0.72; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .globe-snow {
+      animation: globeSnowFall 5s linear infinite;
+    }
+    .globe-snow.s2 { animation-duration: 6.4s; animation-delay: -2s; }
+    .globe-snow.s3 { animation-duration: 4.4s; animation-delay: -1s; }
+
+    /* Boosted swirling snow when shaken */
+    .globe-wrap.snow-boost .globe-snow {
+      animation-name: globeSnowSwirl;
+      animation-duration: 1.4s !important;
+    }
+
+    @keyframes globeSnowFall {
+      0% { transform: translateY(-20px); opacity: 0; }
+      15% { opacity: 0.92; }
+      85% { opacity: 0.8; }
+      100% { transform: translateY(152px); opacity: 0; }
+    }
+
+    @keyframes globeSnowSwirl {
+      0% { transform: translate(-18px, -18px); opacity: 0.2; }
+      30% { transform: translate(22px, 38px); opacity: 1; }
+      65% { transform: translate(-20px, 95px); opacity: 0.95; }
+      100% { transform: translate(16px, 154px); opacity: 0.1; }
+    }
+
+    .window-glow {
+      animation: cabinGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes cabinGlow {
+      0%, 100% { opacity: 0.82; }
+      50% { opacity: 1; }
+    }
+
+    .smoke-puff {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: chimneySmoke 3.6s ease-out infinite;
+    }
+    .smoke-puff.p2 { animation-delay: 1.2s; }
+    .smoke-puff.p3 { animation-delay: 2.4s; }
+
+    @keyframes chimneySmoke {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.72; }
+      100% { transform: translateY(-22px) translateX(6px) scale(1.65); opacity: 0; }
+    }
+
+    /* Tiny Santa & Reindeer Chariot in the Snowglobe Sky (triggers on shake) */
+    .sky-sleigh {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-96px, 86px) scale(0.72);
+    }
+
+    .globe-wrap.sleigh-flying .sky-sleigh {
+      animation: sleighFlySky 4.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes sleighFlySky {
+      0% {
+        opacity: 0;
+        transform: translate(12px, 82px) scale(0.68) rotate(-8deg);
+      }
+      12% {
+        opacity: 0.95;
+      }
+      50% {
+        opacity: 1;
+        transform: translate(106px, 50px) scale(0.74) rotate(-2deg);
+      }
+      88% {
+        opacity: 0.88;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(212px, 76px) scale(0.68) rotate(8deg);
+      }
+    }
+
+    .sleigh-spark {
+      opacity: 0;
+    }
+
+    .globe-wrap.sleigh-flying .sleigh-spark {
+      animation: sparkTrail 0.9s ease-in-out infinite;
+    }
+    .globe-wrap.sleigh-flying .sleigh-spark.sp2 { animation-delay: 0.25s; }
+    .globe-wrap.sleigh-flying .sleigh-spark.sp3 { animation-delay: 0.5s; }
+
+    @keyframes sparkTrail {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    .cover-actions {
+      position: relative;
+      z-index: 20;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .hint-text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--ivory-muted);
+    }
+
+    /* ==========================================================================
+       Chapter 2: College Days to Forever (Constellation Timeline)
+       ========================================================================== */
+    .constellation-box {
+      position: relative;
+      width: 100%;
+      margin: 12px 0 8px;
+      padding: 18px 16px 14px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(19, 37, 66, 0.78), rgba(7, 16, 31, 0.92));
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.44);
+    }
+
+    .constellation-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-bottom: 10px;
+      pointer-events: none;
+    }
+
+    .star-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 1.8s ease;
+    }
+
+    .scene.active .star-path {
+      stroke-dashoffset: 0;
+    }
+
+    .star-node {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodePulse 2.8s ease-in-out infinite;
+    }
+    .star-node.n2 { animation-delay: 0.6s; }
+    .star-node.n3 { animation-delay: 1.2s; }
+    .star-node.n4 { animation-delay: 1.8s; }
+
+    @keyframes nodePulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.78; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .timeline-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .tl-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(11, 23, 42, 0.76);
+      border: 1px solid rgba(242, 201, 125, 0.22);
+    }
+
+    .tl-dot {
+      flex-shrink: 0;
+      width: 9px;
+      height: 9px;
+      margin-top: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px rgba(242, 201, 125, 0.8);
+    }
+
+    .tl-title {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber-bright);
+      margin-bottom: 3px;
+    }
+
+    .tl-desc {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ivory-soft);
+    }
+
+    /* ==========================================================================
+       Chapter 3: Lantern-Lit Heartfelt Letter
+       ========================================================================== */
+    .lantern-stage {
+      position: relative;
+      width: 100%;
+      padding: 46px 22px 26px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(242, 201, 125, 0.2) 0%, transparent 55%),
+        linear-gradient(175deg, rgba(19, 37, 66, 0.88) 0%, rgba(8, 17, 32, 0.96) 100%);
+      border: 1px solid rgba(242, 201, 125, 0.44);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .bell-garland,
+    .pine-sway,
+    .ember {
+      pointer-events: none;
+    }
+
+    .bell-garland {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+    }
+
+    .swing-bell {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: bellSwing 3.8s ease-in-out infinite;
+    }
+    .swing-bell.b2 { animation-delay: -1.6s; }
+
+    @keyframes bellSwing {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    .pine-sway {
+      position: absolute;
+      bottom: -4px;
+      width: 88px;
+      opacity: 0.72;
+      transform-origin: bottom center;
+      animation: pineWave 5.4s ease-in-out infinite;
+    }
+    .pine-sway.left { left: -6px; }
+    .pine-sway.right { right: -6px; transform: scaleX(-1); animation-delay: -2.2s; }
+
+    @keyframes pineWave {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    .ember {
+      position: absolute;
+      bottom: 8px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--amber-bright);
+      opacity: 0;
+      animation: riseEmber 6s ease-in infinite;
+    }
+    .ember:nth-child(1) { left: 16%; animation-delay: 0s; }
+    .ember:nth-child(2) { left: 32%; animation-delay: 1.8s; }
+    .ember:nth-child(3) { left: 68%; animation-delay: 0.9s; }
+    .ember:nth-child(4) { left: 84%; animation-delay: 2.9s; }
+
+    @keyframes riseEmber {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      20% { opacity: 0.75; }
+      80% { opacity: 0.35; }
+      100% { transform: translateY(-290px) scale(0.4); opacity: 0; }
+    }
+
+    .letter-text {
+      position: relative;
+      z-index: 2;
+      text-align: left;
+    }
+
+    .letter-salutation {
+      font-size: clamp(21px, 5.4vw, 25px);
+      color: var(--amber-bright);
+      font-weight: 400;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .letter-para {
+      font-size: clamp(13.5px, 3.6vw, 14.5px);
+      line-height: 1.76;
+      color: var(--ivory);
+      margin-bottom: 12px;
+    }
+
+    .letter-sign {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(242, 201, 125, 0.25);
+      text-align: center;
+    }
+
+    .sign-lead {
+      display: block;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ivory-muted);
+      margin-bottom: 2px;
+    }
+
+    .sign-name {
+      font-family: "Snell Roundhand", "Brush Script MT", Georgia, serif;
+      font-size: 34px;
+      color: var(--amber-bright);
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       Chapter 4: Interactive Christmas Tree Finale
+       ========================================================================== */
+    .tree-wrap {
+      position: relative;
+      z-index: 20;
+      width: min(240px, 64vw);
+      margin: 4px auto 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tree-glow-backdrop {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 201, 125, 0.38) 0%, rgba(255, 228, 168, 0.14) 48%, transparent 72%);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      pointer-events: none;
+    }
+
+    .tree-wrap.lit .tree-glow-backdrop {
+      opacity: 1;
+      transform: scale(1.14);
+    }
+
+    .tree-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    .tree-star-glow {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.6s ease;
+    }
+
+    .tree-wrap.lit .tree-star-glow {
+      opacity: 1;
+      animation: starHalo 2.2s ease-in-out infinite;
+    }
+
+    @keyframes starHalo {
+      0%, 100% { transform: scale(0.94); opacity: 0.78; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    .tree-star-shape {
+      fill: #8c7b59;
+      transition: fill 0.55s ease, filter 0.55s ease;
+    }
+
+    .tree-wrap.lit .tree-star-shape {
+      fill: #ffe5ac;
+      filter: drop-shadow(0 0 8px rgba(255, 229, 172, 0.95));
+    }
+
+    .tree-light {
+      fill: #334a62;
+      stroke: rgba(250, 245, 238, 0.2);
+      stroke-width: 0.8;
+      transition: fill 0.5s ease, filter 0.5s ease;
+    }
+
+    .tree-wrap.lit .tree-light {
+      stroke: transparent;
+      animation: treeTwinkle 1.5s ease-in-out infinite;
+    }
+
+    .tree-wrap.lit .tree-light.amber { fill: #ffd97d; filter: drop-shadow(0 0 5px rgba(255, 217, 125, 0.95)); }
+    .tree-wrap.lit .tree-light.ruby { fill: #ff7b89; filter: drop-shadow(0 0 5px rgba(255, 123, 137, 0.95)); }
+    .tree-wrap.lit .tree-light.mint { fill: #7ce8c2; filter: drop-shadow(0 0 5px rgba(124, 232, 194, 0.9)); }
+    .tree-wrap.lit .tree-light.gold { fill: #fff1b8; filter: drop-shadow(0 0 6px rgba(255, 241, 184, 1)); }
+
+    .tree-wrap.lit .tree-light.t2 { animation-delay: 0.35s; }
+    .tree-wrap.lit .tree-light.t3 { animation-delay: 0.7s; }
+    .tree-wrap.lit .tree-light.t4 { animation-delay: 1.05s; }
+
+    @keyframes treeTwinkle {
+      0%, 100% { opacity: 0.62; }
+      50% { opacity: 1; }
+    }
+
+    .tree-bauble {
+      transition: filter 0.6s ease;
+    }
+    .tree-wrap.lit .tree-bauble {
+      filter: drop-shadow(0 0 4px rgba(255, 229, 172, 0.7));
+    }
+
+    .tree-tinsel {
+      stroke: rgba(212, 175, 106, 0.42);
+      transition: stroke 0.6s ease, filter 0.6s ease;
+    }
+    .tree-wrap.lit .tree-tinsel {
+      stroke: #f2c97d;
+      filter: drop-shadow(0 0 4px rgba(242, 201, 125, 0.6));
+    }
+
+    .burst-star {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: burstTwinkle 2.6s ease-in-out infinite;
+    }
+    .burst-star.d2 { animation-delay: 0.9s; }
+    .burst-star.d3 { animation-delay: 1.7s; }
+
+    @keyframes burstTwinkle {
+      0%, 100% { transform: scale(0.75); opacity: 0.42; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+
+    .final-actions {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .wish-toast {
+      margin-top: 12px;
+      min-height: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--amber-bright);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .wish-toast.show { opacity: 1; }
+
+    /* Bottom Navigation Dock */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding:
+        10px
+        max(18px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+      background: linear-gradient(to top, rgba(7, 16, 31, 0.96) 0%, rgba(7, 16, 31, 0) 100%);
+      pointer-events: none;
+    }
+
+    .nav-btn {
+      pointer-events: auto;
+      position: relative;
+      z-index: 10;
+      appearance: none;
+      border: 1px solid rgba(242, 201, 125, 0.46);
+      background: rgba(11, 23, 42, 0.94);
+      color: var(--amber-bright);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-width: 82px;
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    .nav-btn:not(:disabled):active {
+      transform: scale(0.95);
+    }
+
+    .dots {
+      pointer-events: auto;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dot {
+      appearance: none;
+      border: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(250, 245, 238, 0.3);
+      cursor: pointer;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--amber);
+    }
+
+    /* Sparkle Burst Overlay (Strictly non-blocking) */
+    .sparkle-burst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+    }
+
+    .burst-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber-bright);
+      box-shadow: 0 0 10px var(--amber);
+      animation: explode 1.05s ease-out forwards;
+    }
+
+    @keyframes explode {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .globe-halo,
+      .globe-snow,
+      .smoke-puff,
+      .window-glow,
+      .star-node,
+      .swing-bell,
+      .pine-sway,
+      .ember,
+      .tree-star-glow,
+      .tree-light,
+      .burst-star,
+      .music-btn.playing .eq span {
+        animation: none !important;
+      }
+      .scene,
+      .star-path {
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+    <!-- Fixed Top Chrome -->
+    <header class="top-bar">
+      <div id="chapterBadge" class="chapter-badge">Chapter 1 of 4</div>
+      <button id="musicBtn" class="music-btn" type="button" aria-label="Toggle ambient winter music">
+        <span class="eq" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span id="musicLabel">Music</span>
+      </button>
+    </header>
+
+    <!-- 4 Full-Bleed Story Chapters -->
+    <main class="scenes" id="scenesContainer">
+      <!-- CHAPTER 1: THE SNOWGLOBE COVER -->
+      <section class="scene active" data-index="0" aria-label="Chapter 1: The Snowglobe Cover">
+        <div class="scene-inner">
+          <div class="eyebrow">A Keepsake Holiday Story</div>
+
+          <div id="snowglobe" class="globe-wrap" role="button" tabindex="0" aria-label="Shake the snowglobe">
+            <div class="globe-halo" aria-hidden="true"></div>
+            <svg viewBox="0 0 280 300" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="pointer-events:none;">
+              <defs>
+                <radialGradient id="glassDome" cx="38%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#2a476e" stop-opacity="0.58" />
+                  <stop offset="55%" stop-color="#0f2038" stop-opacity="0.82" />
+                  <stop offset="100%" stop-color="#07101f" stop-opacity="0.96" />
+                </radialGradient>
+                <linearGradient id="brassBase" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7c5b28" />
+                  <stop offset="35%" stop-color="#f2c97d" />
+                  <stop offset="70%" stop-color="#b88a3d" />
+                  <stop offset="100%" stop-color="#694b1e" />
+                </linearGradient>
+                <clipPath id="domeClip">
+                  <circle cx="140" cy="132" r="106" />
+                </clipPath>
+              </defs>
+
+              <!-- Surrounding twinkling stars -->
+              <g fill="#ffe5ac">
+                <path class="burst-star" d="M24 62l2.5 7.5L34 72l-7.5 2.5L24 82l-2.5-7.5L14 72l7.5-2.5z" />
+                <path class="burst-star d2" d="M254 52l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
+                <path class="burst-star d3" d="M252 178l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8z" />
+                <circle cx="38" cy="166" r="2.2" opacity="0.7" />
+              </g>
+
+              <!-- Glass Sphere -->
+              <circle cx="140" cy="132" r="108" fill="url(#glassDome)" stroke="rgba(242,201,125,0.55)" stroke-width="2" />
+
+              <!-- Clipped Winter Scene Inside Dome -->
+              <g clip-path="url(#domeClip)">
+                <!-- Subtle aurora glow -->
+                <ellipse cx="140" cy="158" rx="96" ry="50" fill="rgba(242,201,125,0.12)" />
+
+                <!-- Small Santa & Reindeer Chariot Silhouette (Glides on Shake) -->
+                <g class="sky-sleigh" aria-hidden="true">
+                  <!-- Subtle Golden Sparkle Trail -->
+                  <circle class="sleigh-spark" cx="-10" cy="20" r="1.8" fill="#ffe5ac" />
+                  <circle class="sleigh-spark sp2" cx="-19" cy="24" r="1.4" fill="#f2c97d" />
+                  <circle class="sleigh-spark sp3" cx="-27" cy="18" r="1.2" fill="#ffe5ac" />
+                  <circle class="sleigh-spark sp2" cx="-4" cy="26" r="1.1" fill="#f2c97d" />
+
+                  <!-- Sleigh Runners & Body -->
+                  <path d="M2 28 H32 C37 28 40 25 41 21" stroke="#091322" stroke-width="2" fill="none" stroke-linecap="round" />
+                  <path d="M9 28 L12 22 M25 28 L23 22" stroke="#091322" stroke-width="1.5" stroke-linecap="round" />
+                  <path d="M3 22 C3 14 11 13 17 16 C23 19 31 19 37 14 C39 16 40 22 33 23 H6 Z" fill="#091322" />
+                  <path d="M3 22 C3 14 11 13 17 16" stroke="rgba(242,201,125,0.55)" stroke-width="0.9" fill="none" />
+
+                  <!-- Santa Silhouette & Gift Sack -->
+                  <circle cx="11" cy="13" r="4.2" fill="#091322" />
+                  <circle cx="22" cy="10.5" r="3.2" fill="#091322" />
+                  <path d="M18 16 C18 12 26 12 26 16 Z" fill="#091322" />
+                  <path d="M19 8 L22.5 3 L25.5 8 Z" fill="#091322" />
+                  <circle cx="22.5" cy="2.6" r="1.1" fill="#ffe5ac" />
+
+                  <!-- Reins -->
+                  <path d="M27 14 Q44 18 62 15" stroke="rgba(242,201,125,0.68)" stroke-width="0.9" fill="none" />
+
+                  <!-- Reindeer Silhouette -->
+                  <g fill="#091322">
+                    <ellipse cx="68" cy="18" rx="8.5" ry="4" />
+                    <path d="M74 16 L80 10 L84 12 L78 19 Z" />
+                    <circle cx="85" cy="11.5" r="1.2" fill="#f2c97d" />
+                    <path d="M62 21 L57 28 M66 21 L64 29 M72 21 L76 28 M75 20 L82 25" stroke="#091322" stroke-width="1.5" stroke-linecap="round" />
+                    <path d="M80 10 L78 4 M78 6.5 L75 5.5 M81.5 9.5 L83.5 4.5 M82.5 6.5 L85.5 5.5" stroke="#091322" stroke-width="1.1" stroke-linecap="round" />
+                  </g>
+                </g>
+
+                <!-- Distant pine trees -->
+                <g fill="#122726">
+                  <polygon points="56,196 72,140 88,196" />
+                  <polygon points="74,200 92,130 110,200" />
+                  <polygon points="184,196 198,136 212,196" />
+                  <polygon points="198,200 214,148 230,200" />
+                </g>
+
+                <!-- Cozy Cottage Home Silhouette (Center) with Glowing Amber Windows -->
+                <g>
+                  <rect x="110" y="152" width="60" height="44" fill="#091322" />
+                  <polygon points="98,154 140,118 182,154" fill="#091322" />
+                  <path d="M98 154 L140 118 L182 154" fill="none" stroke="rgba(250,245,238,0.58)" stroke-width="2.5" stroke-linejoin="round" />
+                  <!-- Chimney & Rising Smoke Puffs -->
+                  <rect x="154" y="124" width="10" height="22" fill="#091322" />
+                  <circle class="smoke-puff" cx="159" cy="118" r="4" fill="rgba(250,245,238,0.68)" />
+                  <circle class="smoke-puff p2" cx="161" cy="114" r="3.5" fill="rgba(250,245,238,0.52)" />
+                  <circle class="smoke-puff p3" cx="158" cy="116" r="3" fill="rgba(250,245,238,0.42)" />
+                  <!-- Glowing Amber Windows -->
+                  <rect class="window-glow" x="118" y="160" width="14" height="14" rx="1.5" fill="#f2c97d" />
+                  <line x1="125" y1="160" x2="125" y2="174" stroke="#091322" stroke-width="1.3" />
+                  <line x1="118" y1="167" x2="132" y2="167" stroke="#091322" stroke-width="1.3" />
+                  <rect class="window-glow" x="148" y="160" width="14" height="14" rx="1.5" fill="#f2c97d" />
+                  <line x1="155" y1="160" x2="155" y2="174" stroke="#091322" stroke-width="1.3" />
+                  <line x1="148" y1="167" x2="162" y2="167" stroke="#091322" stroke-width="1.3" />
+                  <!-- Warm Doorway Glow -->
+                  <rect x="134" y="172" width="12" height="24" rx="1.5" fill="#182a42" />
+                  <rect class="window-glow" x="137" y="176" width="6" height="8" rx="0.8" fill="#f2c97d" opacity="0.88" />
+                </g>
+
+                <!-- Snowy Ground Mound -->
+                <ellipse cx="140" cy="212" rx="112" ry="30" fill="#faf5ee" />
+
+                <!-- Male Silhouette (Hari) on Left Side of Home -->
+                <g transform="translate(82, 164)" fill="#0b1526">
+                  <circle cx="11" cy="8.5" r="5.6" />
+                  <path d="M8.5 13.5 H13.5 V15.5 C17.5 16.5 19.5 19 19.5 23 L19 31 H17.5 V42 H12.8 V31 H9.2 V42 H4.5 V31 H3 L2.5 23 C2.5 19 4.5 16.5 8.5 15.5 Z" />
+                  <path d="M7 15.5 Q11 17.5 15 15.5" fill="none" stroke="rgba(242,201,125,0.6)" stroke-width="1.2" stroke-linecap="round" />
+                </g>
+
+                <!-- Female Silhouette (Ardra) on Right Side of Home -->
+                <g transform="translate(174, 165)" fill="#0b1526">
+                  <circle cx="11" cy="8.5" r="5.2" />
+                  <path d="M6.2 7.5 C5 12 4.5 16 6.8 18.5 H15.2 C17.5 16 17 12 15.8 7.5 Z" />
+                  <path d="M8.8 13.5 H13.2 V15.5 C16.2 16.5 17.5 18.5 18 22 L20.5 34.5 H14.2 V41 H11.5 V34.5 H10.5 V41 H7.8 V34.5 H1.5 L4 22 C4.5 18.5 5.8 16.5 8.8 15.5 Z" />
+                  <path d="M7.5 15.8 Q11 17.6 14.5 15.8" fill="none" stroke="rgba(242,201,125,0.6)" stroke-width="1.2" stroke-linecap="round" />
+                </g>
+
+                <!-- Animated Falling Snow Inside Dome -->
+                <g fill="#faf5ee">
+                  <circle class="globe-snow" cx="76" cy="36" r="2.1" />
+                  <circle class="globe-snow s2" cx="104" cy="24" r="1.7" />
+                  <circle class="globe-snow s3" cx="132" cy="44" r="2.2" />
+                  <circle class="globe-snow" cx="160" cy="32" r="1.8" />
+                  <circle class="globe-snow s2" cx="188" cy="48" r="1.6" />
+                  <circle class="globe-snow s3" cx="92" cy="60" r="1.5" />
+                  <circle class="globe-snow" cx="148" cy="68" r="2" />
+                  <circle class="globe-snow s2" cx="204" cy="74" r="1.7" />
+                  <circle class="globe-snow s3" cx="68" cy="82" r="1.8" />
+                </g>
+              </g>
+
+              <!-- Glass Highlight Arc -->
+              <path d="M62 112 A82 82 0 0 1 118 46" fill="none" stroke="rgba(250,245,238,0.28)" stroke-width="5" stroke-linecap="round" />
+
+              <!-- Brass Keepsake Pedestal -->
+              <rect x="66" y="226" width="148" height="14" rx="7" fill="url(#brassBase)" />
+              <path d="M56 240 H224 L232 272 C232 276 228 280 222 280 H58 C52 280 48 276 48 272 Z" fill="url(#brassBase)" />
+              <rect x="86" y="249" width="108" height="20" rx="4" fill="#1b1410" opacity="0.72" />
+              <text x="140" y="263" text-anchor="middle" fill="#f2c97d" font-family="Georgia, serif" font-size="10.5" letter-spacing="2">H &amp; A · 2026</text>
+            </svg>
+          </div>
+
+          <h1 class="headline"><span class="headline-accent">Hari &amp; Ardra</span><br />First Christmas Together</h1>
+          <p class="subcopy">A little winter keepsake celebrating your first holiday as husband &amp; wife.</p>
+
+          <div class="cover-actions">
+            <div class="btn-row">
+              <button id="shakeBtn" class="pill-btn" type="button">Shake Globe ✦</button>
+              <button id="beginBtn" class="pill-btn secondary" type="button">Begin Story →</button>
+            </div>
+            <span class="hint-text">Tap the globe to shake, or swipe left for the next chapter</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 2: THE JOURNEY (CONSTELLATION TIMELINE) -->
+      <section class="scene" data-index="1" aria-label="Chapter 2: The Journey">
+        <div class="scene-inner">
+          <div class="eyebrow">Chapter Two</div>
+          <h2 class="headline">From College Days<br /><span class="headline-accent">to Forever</span></h2>
+
+          <div class="constellation-box">
+            <svg class="constellation-svg" viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path class="star-path" d="M36 78 C92 22, 136 86, 184 52 C228 20, 272 68, 324 30" stroke="#f2c97d" stroke-width="2" stroke-linecap="round" />
+              <circle class="star-node" cx="36" cy="78" r="6" fill="#ffe5ac" />
+              <circle class="star-node n2" cx="128" cy="60" r="5" fill="#f2c97d" />
+              <circle class="star-node n3" cx="222" cy="40" r="5.5" fill="#f2c97d" />
+              <circle class="star-node n4" cx="324" cy="30" r="7" fill="#ffe5ac" />
+            </svg>
+
+            <div class="timeline-list">
+              <div class="tl-item">
+                <span class="tl-dot" aria-hidden="true"></span>
+                <div>
+                  <div class="tl-title">College Friendship</div>
+                  <div class="tl-desc">Late-night laughs, honest talks, and the kind of friendship with Hari that never fades with time.</div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <span class="tl-dot" aria-hidden="true"></span>
+                <div>
+                  <div class="tl-title">Still in Good Touch</div>
+                  <div class="tl-desc">No matter how busy the years get, staying connected with you has always been easy and real.</div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <span class="tl-dot" aria-hidden="true"></span>
+                <div>
+                  <div class="tl-title">A Long Love Story, Married</div>
+                  <div class="tl-desc">Seeing Hari &amp; Ardra’s patient, lasting love finally become a marriage is something truly worth celebrating.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 3: THE LETTER (LANTERN-LIT) -->
+      <section class="scene" data-index="2" aria-label="Chapter 3: The Letter">
+        <div class="scene-inner">
+          <div class="eyebrow">Chapter Three</div>
+
+          <div class="lantern-stage">
+            <svg class="bell-garland" viewBox="0 0 440 44" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 8 Q220 34 440 8" stroke="rgba(242,201,125,0.5)" stroke-width="1.4" fill="none" />
+              <g class="swing-bell" transform="translate(86, 14)">
+                <path d="M0 0 C-8 2 -9 14 -12 18 H12 C9 14 8 2 0 0 Z" fill="#f2c97d" />
+                <circle cx="0" cy="20" r="2.2" fill="#ffe5ac" />
+              </g>
+              <g class="swing-bell b2" transform="translate(354, 14)">
+                <path d="M0 0 C-8 2 -9 14 -12 18 H12 C9 14 8 2 0 0 Z" fill="#f2c97d" />
+                <circle cx="0" cy="20" r="2.2" fill="#ffe5ac" />
+              </g>
+            </svg>
+
+            <span class="ember" aria-hidden="true"></span>
+            <span class="ember" aria-hidden="true"></span>
+            <span class="ember" aria-hidden="true"></span>
+            <span class="ember" aria-hidden="true"></span>
+
+            <svg class="pine-sway left" viewBox="0 0 90 90" fill="none" aria-hidden="true">
+              <path d="M0 90 C18 62 36 42 56 26 C40 30 22 44 10 66 Z" fill="#1d3c36" />
+              <path d="M12 90 C32 72 56 62 82 64 C64 52 44 50 26 60 Z" fill="#102421" />
+              <circle cx="24" cy="68" r="3.5" fill="#f2c97d" />
+            </svg>
+            <svg class="pine-sway right" viewBox="0 0 90 90" fill="none" aria-hidden="true">
+              <path d="M0 90 C18 62 36 42 56 26 C40 30 22 44 10 66 Z" fill="#1d3c36" />
+              <path d="M12 90 C32 72 56 62 82 64 C64 52 44 50 26 60 Z" fill="#102421" />
+              <circle cx="24" cy="68" r="3.5" fill="#f2c97d" />
+            </svg>
+
+            <article class="letter-text">
+              <h2 class="letter-salutation">Dear Hari &amp; Ardra,</h2>
+              <p class="letter-para">
+                What a truly special milestone this season marks — your very first Christmas as husband and wife. Watching a long, patient, and heartfelt love story finally reach this chapter fills me with genuine happiness for you both.
+              </p>
+              <p class="letter-para">
+                Hari, from our college days to staying in good touch all these years later, our friendship has always meant a great deal to me. Seeing you step into married life with someone you’ve loved so deeply is easily one of the brightest things to celebrate this year.
+              </p>
+              <p class="letter-para">
+                And Ardra, even though we haven't properly met yet, seeing how happy you've made Hari over the years says everything. Wishing you both a lifetime of happiness together—a home full of laughter, quiet comfort, and Christmases even brighter than this first one.
+              </p>
+              <div class="letter-sign">
+                <span class="sign-lead">With warmest wishes,</span>
+                <span class="sign-name">SJ</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 4: FINALE (INTERACTIVE CHRISTMAS TREE) -->
+      <section class="scene" data-index="3" aria-label="Chapter 4: Cheers to the New Year">
+        <div class="scene-inner">
+          <div class="eyebrow">Chapter Four · 2027 Ahead</div>
+
+          <div id="treeWrap" class="tree-wrap" role="button" tabindex="0" aria-label="Tap to light up the Christmas tree">
+            <div class="tree-glow-backdrop" aria-hidden="true"></div>
+            <svg class="tree-svg" viewBox="0 0 220 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path class="burst-star" d="M30 44l2.8 8.2L41 55l-8.2 2.8L30 66l-2.8-8.2L19 55l8.2-2.8z" fill="#ffe5ac" />
+              <path class="burst-star d2" d="M190 38l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#f2c97d" />
+              <path class="burst-star d3" d="M44 134l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe5ac" />
+
+              <!-- Tree Trunk & Brass Stand -->
+              <rect x="98" y="184" width="24" height="26" rx="2" fill="#5c3a21" />
+              <ellipse cx="110" cy="212" rx="34" ry="7" fill="#b88a3d" />
+              <ellipse cx="110" cy="210" rx="26" ry="4.5" fill="#d4af6a" />
+
+              <!-- Layered Pine Tree -->
+              <polygon points="110,88 38,186 182,186" fill="#13332d" stroke="rgba(242,201,125,0.22)" stroke-width="1" />
+              <polygon points="110,58 50,146 170,146" fill="#184038" stroke="rgba(242,201,125,0.22)" stroke-width="1" />
+              <polygon points="110,32 68,102 152,102" fill="#1f5247" stroke="rgba(242,201,125,0.24)" stroke-width="1" />
+
+              <!-- Tinsel Garland -->
+              <path class="tree-tinsel" d="M84 78 Q110 92 136 78" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path class="tree-tinsel" d="M68 118 Q110 138 152 118" stroke-width="2.2" fill="none" stroke-linecap="round" />
+              <path class="tree-tinsel" d="M52 162 Q110 184 168 162" stroke-width="2.4" fill="none" stroke-linecap="round" />
+
+              <!-- Baubles / Ornaments -->
+              <circle class="tree-bauble" cx="94" cy="90" r="4.8" fill="#c93b4b" />
+              <circle class="tree-bauble" cx="128" cy="94" r="4.5" fill="#f2c97d" />
+              <circle class="tree-bauble" cx="82" cy="134" r="5.2" fill="#f2c97d" />
+              <circle class="tree-bauble" cx="114" cy="126" r="5" fill="#c93b4b" />
+              <circle class="tree-bauble" cx="142" cy="136" r="4.8" fill="#4f9b87" />
+              <circle class="tree-bauble" cx="68" cy="172" r="5.5" fill="#c93b4b" />
+              <circle class="tree-bauble" cx="102" cy="168" r="5.2" fill="#f2c97d" />
+              <circle class="tree-bauble" cx="136" cy="174" r="5.4" fill="#c93b4b" />
+              <circle class="tree-bauble" cx="158" cy="172" r="4.8" fill="#4f9b87" />
+
+              <!-- String Lights (unlit by default, illuminate on tap) -->
+              <circle class="tree-light amber" cx="106" cy="54" r="3.4" />
+              <circle class="tree-light ruby t2" cx="122" cy="68" r="3.4" />
+              <circle class="tree-light gold t3" cx="90" cy="70" r="3.5" />
+              <circle class="tree-light mint t4" cx="112" cy="84" r="3.4" />
+              <circle class="tree-light ruby" cx="80" cy="108" r="3.5" />
+              <circle class="tree-light gold t2" cx="106" cy="104" r="3.6" />
+              <circle class="tree-light amber t3" cx="134" cy="108" r="3.5" />
+              <circle class="tree-light mint t4" cx="72" cy="144" r="3.6" />
+              <circle class="tree-light amber" cx="96" cy="142" r="3.5" />
+              <circle class="tree-light ruby t2" cx="126" cy="144" r="3.6" />
+              <circle class="tree-light gold t3" cx="148" cy="146" r="3.5" />
+              <circle class="tree-light mint t4" cx="56" cy="176" r="3.6" />
+              <circle class="tree-light gold" cx="86" cy="178" r="3.6" />
+              <circle class="tree-light amber t2" cx="120" cy="178" r="3.6" />
+              <circle class="tree-light ruby t3" cx="150" cy="178" r="3.6" />
+              <circle class="tree-light gold t4" cx="168" cy="176" r="3.4" />
+
+              <!-- Star Topper -->
+              <circle class="tree-star-glow" cx="110" cy="24" r="18" fill="rgba(255,229,172,0.45)" />
+              <path class="tree-star-shape" d="M110 8l3.6 10.6L124.8 19l-9 6.6 3.4 10.6L110 29.8l-9.2 6.4 3.4-10.6-9-6.6 11.2-.4z" />
+            </svg>
+          </div>
+
+          <h2 class="headline">Cheers to Your<br /><span class="headline-accent">Happiest New Year</span></h2>
+          <p class="subcopy">Wishing Hari &amp; Ardra warm mornings, quiet joy, and countless bright Christmases together.</p>
+
+          <div class="final-actions">
+            <button id="wishBtn" class="pill-btn" type="button">Light Up the Tree ✦</button>
+            <button id="replayBtn" class="pill-btn secondary" type="button">Replay Story</button>
+          </div>
+
+          <div id="wishToast" class="wish-toast" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Fixed Navigation Dock -->
+    <nav class="bottom-nav" aria-label="Story navigation">
+      <button id="prevBtn" class="nav-btn" type="button" disabled>← Back</button>
+      <div class="dots" role="tablist" aria-label="Story chapters">
+        <button class="dot active" type="button" data-go="0" aria-label="Go to Chapter 1"></button>
+        <button class="dot" type="button" data-go="1" aria-label="Go to Chapter 2"></button>
+        <button class="dot" type="button" data-go="2" aria-label="Go to Chapter 3"></button>
+        <button class="dot" type="button" data-go="3" aria-label="Go to Chapter 4"></button>
+      </div>
+      <button id="nextBtn" class="nav-btn" type="button">Next →</button>
+    </nav>
+
+    <!-- Sparkle Burst Container (Strictly non-blocking) -->
+    <div id="sparkleBurst" class="sparkle-burst" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- DOM References ---------------- */
+      const scenes = Array.from(document.querySelectorAll('.scene'));
+      const dots = Array.from(document.querySelectorAll('.dot'));
+      const badge = document.getElementById('chapterBadge');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const beginBtn = document.getElementById('beginBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const snowglobe = document.getElementById('snowglobe');
+      const shakeBtn = document.getElementById('shakeBtn');
+      const treeWrap = document.getElementById('treeWrap');
+      const wishBtn = document.getElementById('wishBtn');
+      const wishToast = document.getElementById('wishToast');
+      const sparkleBurst = document.getElementById('sparkleBurst');
+      const musicBtn = document.getElementById('musicBtn');
+      const musicLabel = document.getElementById('musicLabel');
+      const canvas = document.getElementById('ambientCanvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const total = scenes.length;
+      let current = 0;
+
+      /* ---------------- Chapter Navigation ---------------- */
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        current = index;
+
+        scenes.forEach(function (scene, i) {
+          if (i === current) {
+            scene.classList.add('active');
+            scene.scrollTop = 0;
+          } else {
+            scene.classList.remove('active');
+          }
+        });
+
+        dots.forEach(function (dot, i) {
+          dot.classList.toggle('active', i === current);
+        });
+
+        badge.textContent = 'Chapter ' + (current + 1) + ' of ' + total;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === total - 1;
+      }
+
+      prevBtn.addEventListener('click', function () {
+        goTo(current - 1);
+      });
+
+      nextBtn.addEventListener('click', function () {
+        goTo(current + 1);
+      });
+
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          const idx = Number(dot.getAttribute('data-go'));
+          if (!Number.isNaN(idx)) goTo(idx);
+        });
+      });
+
+      beginBtn.addEventListener('click', function () {
+        startMusic();
+        goTo(1);
+      });
+
+      replayBtn.addEventListener('click', function () {
+        goTo(0);
+      });
+
+      /* Horizontal Touch Swipe Support */
+      let touchStartX = 0;
+      let touchStartY = 0;
+      document.addEventListener('touchstart', function (e) {
+        if (!e.touches || !e.touches.length) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', function (e) {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          if (dx < 0 && current < total - 1) goTo(current + 1);
+          if (dx > 0 && current > 0) goTo(current - 1);
+        }
+      }, { passive: true });
+
+      /* ---------------- Sparkle Burst Helper ---------------- */
+      function emitSparkles(el, count) {
+        if (prefersReducedMotion || !el || !sparkleBurst) return;
+        const rect = el.getBoundingClientRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height * 0.45;
+
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('span');
+          p.className = 'burst-particle';
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+          const dist = 50 + Math.random() * 120;
+          p.style.left = originX + 'px';
+          p.style.top = originY + 'px';
+          p.style.setProperty('--dx', (Math.cos(angle) * dist) + 'px');
+          p.style.setProperty('--dy', (Math.sin(angle) * dist - 18) + 'px');
+          sparkleBurst.appendChild(p);
+          setTimeout(function () {
+            if (p.parentNode) p.parentNode.removeChild(p);
+          }, 1100);
+        }
+      }
+
+      /* ---------------- Shared Web Audio Context & Soft Chime ---------------- */
+      let audioCtx = null;
+
+      function ensureAudioCtx() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playChime() {
+        const ac = ensureAudioCtx();
+        if (!ac) return;
+        const now = ac.currentTime + 0.02;
+        const notes = [659.25, 880.0, 1046.5];
+        notes.forEach(function (freq, idx) {
+          try {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+            gain.gain.linearRampToValueAtTime(0.06, now + idx * 0.09 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.65);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.7);
+          } catch (_) {}
+        });
+      }
+
+      /* ---------------- Chapter 1: Shake the Snowglobe ---------------- */
+      let snowBoostTimer = null;
+      let sleighFlyTimer = null;
+
+      function triggerShakeGlobe() {
+        playChime();
+        emitSparkles(snowglobe, 20);
+
+        if (!prefersReducedMotion) {
+          snowglobe.classList.remove('shaking');
+          snowglobe.classList.remove('sleigh-flying');
+          void snowglobe.offsetWidth;
+          snowglobe.classList.add('shaking');
+          snowglobe.classList.add('snow-boost');
+          snowglobe.classList.add('sleigh-flying');
+
+          clearTimeout(snowBoostTimer);
+          snowBoostTimer = setTimeout(function () {
+            snowglobe.classList.remove('shaking');
+            snowglobe.classList.remove('snow-boost');
+          }, 2200);
+
+          clearTimeout(sleighFlyTimer);
+          sleighFlyTimer = setTimeout(function () {
+            snowglobe.classList.remove('sleigh-flying');
+          }, 4250);
+        }
+      }
+
+      snowglobe.addEventListener('click', triggerShakeGlobe);
+      snowglobe.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerShakeGlobe();
+        }
+      });
+      shakeBtn.addEventListener('click', triggerShakeGlobe);
+
+      /* ---------------- Chapter 4: Light Up the Christmas Tree ---------------- */
+      function lightUpTree() {
+        treeWrap.classList.add('lit');
+        playChime();
+        emitSparkles(treeWrap, 28);
+        wishBtn.textContent = 'Tree Lit with Warm Wishes ✦';
+        wishToast.textContent = 'Sent with warmth — Merry Christmas, Hari & Ardra · SJ';
+        wishToast.classList.add('show');
+      }
+
+      treeWrap.addEventListener('click', lightUpTree);
+      treeWrap.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          lightUpTree();
+        }
+      });
+      wishBtn.addEventListener('click', lightUpTree);
+
+      /* ---------------- Ambient Snow & Starfield Canvas ---------------- */
+      let particles = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        if (!canvas || !ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+        canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(60, Math.max(26, Math.floor(window.innerWidth / 14)));
+        particles = Array.from({ length: count }, function () {
+          return {
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 0.9 + Math.random() * 2,
+            vy: 0.25 + Math.random() * 0.55,
+            vx: (Math.random() - 0.5) * 0.25,
+            gold: Math.random() > 0.65,
+            alpha: 0.2 + Math.random() * 0.55
+          };
+        });
+      }
+
+      function drawAmbient() {
+        if (!canvas || !ctx) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.gold
+            ? 'rgba(242, 201, 125, ' + p.alpha + ')'
+            : 'rgba(250, 245, 238, ' + p.alpha + ')';
+          ctx.fill();
+
+          if (!prefersReducedMotion) {
+            p.y += p.vy;
+            p.x += p.vx;
+            if (p.y > h + 6) {
+              p.y = -6;
+              p.x = Math.random() * w;
+            }
+            if (p.x < -6) p.x = w + 6;
+            if (p.x > w + 6) p.x = -6;
+          }
+        }
+
+        if (!prefersReducedMotion && !document.hidden) {
+          rafId = requestAnimationFrame(drawAmbient);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function startAmbient() {
+        resizeCanvas();
+        if (rafId) cancelAnimationFrame(rafId);
+        drawAmbient();
+      }
+
+      function stopAmbient() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      /* ---------------- Original Ambient Winter Music Box & Piano Pad ---------------- */
+      let isPlaying = false;
+      let loopTimer = null;
+
+      /* Warm, cinematic progression: Fmaj7 -> Cmaj7 -> Dm7 -> Bbmaj7 -> Fmaj7 -> Cmaj7 -> Dm7 -> Am7 */
+      const ambientProgression = [
+        { pad: [174.61, 220.00, 261.63, 329.63], arp: [349.23, 440.00, 523.25, 659.25, 523.25, 440.00], bass: 87.31, dur: 4.2 },
+        { pad: [130.81, 196.00, 246.94, 329.63], arp: [392.00, 493.88, 659.25, 783.99, 659.25, 493.88], bass: 65.41, dur: 4.2 },
+        { pad: [146.83, 220.00, 261.63, 349.23], arp: [293.66, 349.23, 440.00, 523.25, 440.00, 349.23], bass: 73.42, dur: 4.2 },
+        { pad: [116.54, 174.61, 220.00, 293.66], arp: [349.23, 440.00, 587.33, 440.00, 349.23, 293.66], bass: 58.27, dur: 4.2 },
+        { pad: [174.61, 220.00, 261.63, 329.63], arp: [440.00, 523.25, 659.25, 783.99, 659.25, 523.25], bass: 87.31, dur: 4.2 },
+        { pad: [130.81, 196.00, 246.94, 329.63], arp: [392.00, 523.25, 659.25, 493.88, 392.00, 329.63], bass: 65.41, dur: 4.2 },
+        { pad: [146.83, 220.00, 261.63, 349.23], arp: [349.23, 440.00, 523.25, 659.25, 523.25, 440.00], bass: 73.42, dur: 4.2 },
+        { pad: [110.00, 164.81, 196.00, 261.63], arp: [329.63, 392.00, 523.25, 440.00, 392.00, 329.63], bass: 55.00, dur: 4.6 }
+      ];
+
+      function playBellNote(freq, startTime, duration, volume) {
+        if (!freq || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const harmonic = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const harmonicGain = audioCtx.createGain();
+          const filter = audioCtx.createBiquadFilter();
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1850, startTime);
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startTime);
+          harmonic.type = 'triangle';
+          harmonic.frequency.setValueAtTime(freq * 2, startTime);
+          harmonicGain.gain.setValueAtTime(0.08, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(volume, startTime + 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 1.45);
+
+          osc.connect(filter);
+          harmonic.connect(harmonicGain);
+          harmonicGain.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(startTime);
+          harmonic.start(startTime);
+          osc.stop(startTime + duration * 1.5);
+          harmonic.stop(startTime + duration * 1.5);
+        } catch (_) {}
+      }
+
+      function playPadChord(freqs, startTime, duration, volume) {
+        if (!freqs || !freqs.length || !audioCtx) return;
+        try {
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(520, startTime);
+          filter.frequency.linearRampToValueAtTime(840, startTime + duration * 0.45);
+          filter.frequency.linearRampToValueAtTime(460, startTime + duration);
+
+          const masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, startTime);
+          masterGain.gain.linearRampToValueAtTime(volume, startTime + duration * 0.28);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.4);
+
+          filter.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+
+          for (let i = 0; i < freqs.length; i++) {
+            const osc = audioCtx.createOscillator();
+            osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freqs[i], startTime);
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.45);
+            osc.connect(filter);
+          }
+        } catch (_) {}
+      }
+
+      function scheduleMusic() {
+        if (!isPlaying || !audioCtx) return;
+        let t = audioCtx.currentTime + 0.08;
+        let totalDur = 0;
+
+        for (let i = 0; i < ambientProgression.length; i++) {
+          const chord = ambientProgression[i];
+          playPadChord(chord.pad, t, chord.dur, 0.032);
+          playBellNote(chord.bass, t, chord.dur * 0.9, 0.042);
+
+          const step = chord.dur / chord.arp.length;
+          for (let j = 0; j < chord.arp.length; j++) {
+            playBellNote(chord.arp[j], t + j * step, step * 1.9, 0.048);
+          }
+
+          t += chord.dur;
+          totalDur += chord.dur;
+        }
+
+        clearTimeout(loopTimer);
+        loopTimer = setTimeout(scheduleMusic, Math.max(400, totalDur * 1000 - 120));
+      }
+
+      function startMusic() {
+        if (!ensureAudioCtx()) return;
+        if (isPlaying) return;
+        isPlaying = true;
+        musicBtn.classList.add('playing');
+        musicLabel.textContent = 'Mute';
+        scheduleMusic();
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        clearTimeout(loopTimer);
+        loopTimer = null;
+        musicBtn.classList.remove('playing');
+        musicLabel.textContent = 'Music';
+      }
+
+      musicBtn.addEventListener('click', function () {
+        if (isPlaying) stopMusic();
+        else startMusic();
+      });
+
+      /* ---------------- Lifecycle Cleanup ---------------- */
+      window.addEventListener('resize', resizeCanvas);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          if (isPlaying) stopMusic();
+          stopAmbient();
+        } else {
+          startAmbient();
+        }
+      });
+      window.addEventListener('pagehide', function () {
+        stopMusic();
+        stopAmbient();
+      });
+
+      // Initialize state & start ambient snow
+      goTo(0);
+      startAmbient();
+    })();
+  </script>
+</body>
+</html>
